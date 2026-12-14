@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hands-on Manual · AI Agents for Research and Academic Productivity</title>
+<meta name="description" content="Practice workbook for the UAEU AI Agent Bootcamp, Day 3: AI Agents for Research and Academic Productivity, using ChatGPT Edu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* ================= CONFIGURABLE COLOURS ================= */
+:root{
+  --navy:#121A3A; --ink:#1A2140; --body:#474D69; --muted:#5F6482;
+  --paper:#F6F4FB; --card:#FFFFFF; --line:#E2DEEE; --tint:#ECE6FF; --otint:#FFEEE5;
+  --purple:#5B3FD9; --orange:#D9531F; --pink:#C93D80; --blue:#1A73A8; --green:#1E7F4F;
+  --radius:16px; --shadow:0 6px 24px rgba(18,26,58,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:'Inter',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;font-size:16px}
+h1,h2,h3{font-family:'Outfit','Inter',Arial,sans-serif;line-height:1.15;color:var(--navy);margin:0}
+a{color:var(--purple)}
+button,input,textarea,select{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(18,26,58,.96);backdrop-filter:blur(6px);color:#fff;display:flex;align-items:center;gap:16px;padding:12px 24px}
+.topbar .brand{font-family:'Outfit',sans-serif;font-weight:700;font-size:17px;white-space:nowrap}
+.topbar .brand span{color:#FFB48A}
+.progress{flex:1;display:flex;align-items:center;gap:12px;min-width:120px}
+.bar{flex:1;height:8px;border-radius:8px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#F2703C,#E5579A,#6A4DE6);transition:width .4s}
+.progress small{font-size:13px;white-space:nowrap;color:#D5D9EE}
+.topbar .menu{display:none;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:10px;padding:6px 12px;cursor:pointer}
+.save-state{font-size:12px;color:#AEB4D6;white-space:nowrap}
+
+/* ---------- hero ---------- */
+.hero{color:#fff;padding:64px 24px 56px;background:
+  radial-gradient(circle at 92% 10%,rgba(242,112,60,.85),transparent 34%),
+  radial-gradient(circle at 80% 100%,rgba(106,77,230,.95),transparent 42%),
+  radial-gradient(circle at 104% 60%,rgba(31,154,214,.8),transparent 32%),#121A3A}
+.hero .wrap{max-width:1180px;margin:0 auto}
+.hero .eyebrow{color:#FFB48A}
+.hero h1{color:#fff;font-size:clamp(32px,5vw,54px);font-weight:800;max-width:860px;margin:10px 0 14px}
+.hero p{color:#D5D9EE;max-width:760px;font-size:18px;margin:0 0 8px}
+.hero .case{display:inline-block;margin-top:18px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);padding:10px 18px;border-radius:999px;font-weight:600}
+.hero .case b{color:#FFB48A;letter-spacing:.08em;font-size:13px;margin-right:8px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--purple)}
+
+/* ---------- layout ---------- */
+.layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:270px 1fr;gap:32px;padding:32px 24px 80px}
+nav.side{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;padding-right:4px}
+nav.side ol{list-style:none;margin:0;padding:0}
+nav.side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500}
+nav.side a:hover{background:var(--tint)}
+nav.side a.active{background:var(--navy);color:#fff}
+nav.side .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #C9C1EA;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted)}
+nav.side a.active .dot{border-color:#fff;color:#fff}
+nav.side .done .dot{background:var(--green);border-color:var(--green);color:#fff}
+nav.side .done .dot::after{content:"✓"}
+nav.side .done .dot span{display:none}
+nav.side .tools{margin-top:18px;display:grid;gap:8px}
+
+main{min-width:0}
+section.sec{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:36px 40px;margin-bottom:28px}
+.sec-head{display:flex;align-items:flex-start;gap:18px;margin-bottom:18px}
+.sec-num{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:'Outfit','Inter',Arial,sans-serif;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,#F2703C,#C93D80 55%,#5B3FD9)}
+.sec-head h2{font-size:30px;font-weight:800}
+.sec-head .tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:var(--blue);padding:3px 10px;border-radius:999px}
+h3{font-size:21px;font-weight:700;margin:30px 0 10px}
+p{margin:10px 0}
+ul,ol{padding-left:24px}
+li{margin:4px 0}
+
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:8px 0 8px 46px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:6px;width:30px;height:30px;border-radius:50%;background:var(--purple);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+
+/* prompt block */
+.prompt{background:var(--navy);color:#E8EBF7;border-radius:14px;margin:14px 0;overflow:hidden;box-shadow:0 10px 28px rgba(18,26,58,.18)}
+.prompt-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(255,255,255,.06)}
+.prompt-bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.prompt-bar .lbl{margin-left:8px;font-size:12px;letter-spacing:.12em;font-weight:700;color:#FFB48A;text-transform:uppercase;flex:1}
+.copy{background:#FFB48A;color:var(--navy);border:0;border-radius:8px;padding:6px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.copy.ok{background:#7ED6A5}
+.prompt pre{margin:0;padding:16px 20px 20px;font-family:'JetBrains Mono','Courier New',monospace;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.prompt .ph{color:#FFB48A;font-weight:700}
+
+/* notes */
+.note{border-radius:12px;padding:14px 18px;margin:14px 0;display:flex;gap:12px;align-items:flex-start}
+.note::before{flex:none;font-size:18px;line-height:1.4}
+.note.info{background:var(--tint)} .note.info::before{content:"ℹ️"}
+.note.warn{background:var(--otint)} .note.warn::before{content:"⚠️"}
+.note.tip{background:#E6F4EC} .note.tip::before{content:"💡"}
+.note p{margin:0}
+
+/* tables */
+.tbl{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--navy);color:#fff;text-align:left;padding:10px 14px;font-family:'Outfit','Inter',Arial,sans-serif;font-weight:700}
+td{padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#FAF9FD}
+td:first-child{font-weight:600;color:var(--navy)}
+
+/* responses */
+.resp{margin:16px 0;padding:18px 20px;border:2px dashed #C9C1EA;border-radius:14px;background:#FCFBFF}
+.resp label{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--navy);margin-bottom:8px}
+.resp label::before{content:"✍️"}
+.resp .hint{font-size:13px;color:var(--muted);margin:-4px 0 8px}
+textarea,input[type=text],input[type=email],select{width:100%;border:1px solid #CFC8E8;border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+textarea:focus,input:focus,select:focus{outline:3px solid rgba(91,63,217,.25);border-color:var(--purple)}
+.rating{display:flex;gap:8px;flex-wrap:wrap}
+.rating label{display:flex;align-items:center;gap:6px;font-weight:600;border:1px solid #CFC8E8;border-radius:999px;padding:6px 14px;cursor:pointer;background:#fff}
+.rating label::before{content:none}
+.rating input{accent-color:var(--purple)}
+
+/* checklist */
+.checks{list-style:none;padding:0;margin:12px 0}
+.checks li{margin:6px 0}
+.checks label{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-radius:10px;background:#FAF9FD;border:1px solid var(--line);cursor:pointer}
+.checks input{margin-top:5px;width:18px;height:18px;accent-color:var(--green);flex:none}
+.checks input:checked + span{color:var(--muted);text-decoration:line-through}
+
+/* form table */
+.ftable{display:grid;gap:10px;margin:14px 0}
+.frow{display:grid;grid-template-columns:240px 1fr;gap:14px;align-items:start}
+.frow label{font-weight:600;color:var(--navy);padding-top:10px}
+.frow textarea{min-height:56px}
+
+/* builder */
+.builder{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+.builder .full{grid-column:1/-1}
+.builder label{display:block;font-weight:700;color:var(--navy);font-size:14px;margin-bottom:4px}
+.builder label b{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff;margin-right:6px;font-size:12px}
+
+/* grid cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:14px 0}
+.mini{border-radius:14px;padding:16px 18px;background:#FAF9FD;border:1px solid var(--line)}
+.mini h4{margin:0 0 4px;font-family:'Outfit','Inter',Arial,sans-serif;font-size:17px;color:var(--navy)}
+.mini p{margin:0;font-size:14px;color:var(--body)}
+
+.complete-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:28px;padding-top:20px;border-top:1px solid var(--line);flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;background:var(--purple);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--purple);border:2px solid var(--purple)}
+.btn.orange{background:var(--orange)}
+.btn.green{background:var(--green)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+.submit-panel{background:linear-gradient(135deg,#C8481F,#B8336F 55%,#4F35C9);color:#fff;border-radius:18px;padding:28px 30px;margin-top:20px}
+.submit-panel h3{color:#fff;margin-top:0}
+.submit-panel p{color:#FFF1E8}
+.submit-panel .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.submit-panel .btn{background:#fff;color:var(--navy)}
+.submit-panel .btn.ghost{background:transparent;color:#fff;border-color:#fff}
+#submitMsg{margin-top:12px;font-weight:600}
+
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.who label{font-weight:600;font-size:14px;color:var(--navy)}
+
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:12px;font-weight:600;transition:transform .3s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr;padding:20px 14px 60px}
+  nav.side{position:fixed;inset:60px 0 0 0;background:var(--paper);z-index:15;padding:20px;max-height:none;display:none}
+  nav.side.open{display:block}
+  .topbar .menu{display:block}
+  .save-state,.progress small{display:none}
+  .topbar{padding:10px 14px;gap:10px}
+  .topbar .menu{padding:6px 10px;font-size:14px;white-space:nowrap}
+  .topbar .brand{font-size:15px}
+  section.sec{padding:24px 20px}
+  .frow,.builder,.who{grid-template-columns:1fr}
+}
+@media print{
+  .topbar,nav.side,.copy,.complete-row,.submit-panel .btns,.hero{display:none!important}
+  .layout{display:block;padding:0}
+  section.sec{box-shadow:none;break-inside:avoid-page;padding:12px 0}
+  .prompt{box-shadow:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bar i{transition:none}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu" id="menuBtn" aria-expanded="false" aria-controls="side">☰ Sections</button>
+  <div class="brand">AI Agents <span>·</span> Hands-on</div>
+  <div class="progress" aria-label="Progress">
+    <div class="bar"><i id="barFill"></i></div>
+    <small id="progText">0 of 0 sections</small>
+  </div>
+  <div class="save-state" id="saveState">Answers save privately in this browser</div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">UAEU AI Agent Bootcamp · Fall 2026 · Day 3 · Hands-on manual</div>
+    <h1>AI Agents for Research and Academic Productivity</h1>
+    <p>A beginner-friendly practice workbook for faculty using ChatGPT Edu. Work through each activity, copy the prompts, and record what you found.</p>
+    <p>Facilitator: Dr. Thangavel Murugan · 16 December 2026</p>
+    <div class="case"><b>CASE EXAMPLE</b>Generative AI in Higher Education</div>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side" id="side" aria-label="Sections">
+    <ol id="navList"></ol>
+    <div class="tools">
+      <button class="btn sm" data-action="download-md">⬇ Download my answers</button>
+      <button class="btn sm ghost" data-action="print">🖨 Print or save as PDF</button>
+    </div>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<footer>
+  Hands-on manual for “AI Agents for Research and Academic Productivity”, UAEU AI Agent Bootcamp, Fall 2026.
+  Your answers are stored only in this browser and are never sent anywhere.
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const SETTINGS = { storageKey: "uaeu-ai-agents-handson-v1" };
+
+/* ------------------------------------------------------------------ */
+/* CONTENT: every section of the manual                               */
+/* ------------------------------------------------------------------ */
+const CASE_Q = "How are faculty members using generative AI for teaching, research, supervision, and administration, and what factors influence responsible adoption?";
+
+const SECTIONS = [
+{ id:"start", num:"★", title:"Start here", blocks:[
+  {t:"p", html:"Throughout this manual we use one continuing example:"},
+  {t:"note", kind:"info", html:`<p><b>${CASE_Q}</b></p>`},
+  {t:"h", text:"How to use this manual"},
+  {t:"p", html:"Follow the numbered steps. Copy the prompts exactly during the first exercise, then replace text inside <b>[square brackets]</b> with your own information. Treat every response as a draft or analysis aid until you verify it."},
+  {t:"p", html:"Wherever you see a dashed ✍️ box, record what ChatGPT produced or what you think. Your answers save automatically in this browser and are never sent anywhere. Use <b>Download my answers</b> to keep a copy."},
+  {t:"h", text:"Learning goals"},
+  {t:"list", items:["Start a ChatGPT Edu conversation and create a research Project.","Write a clear, structured prompt.","Turn a broad topic into a research brief.","Develop literature-search strategies and evidence tables.","Upload and inspect a safe, de-identified dataset.","Use ChatGPT to support manuscript and grant development.","Design a repeatable research workflow.","Use specialized roles in a multi-agent workflow.","Verify sources, calculations, interpretations, and privacy requirements."]}
+]},
+{ id:"begin", num:"1", title:"Before you begin", blocks:[
+  {t:"h", text:"Bring these materials"},
+  {t:"check", id:"bring", items:["One research topic, project, or question. You may use the case example: faculty adoption of generative AI in higher education.","Three to five articles, abstracts, or reports, if available.","A short paragraph, abstract, or proposal section.","A small public, synthetic, or de-identified dataset, if relevant.","One repetitive academic task you would like to improve."]},
+  {t:"h", text:"Do not upload without authorization"},
+  {t:"note", kind:"warn", html:"<p>Patient, participant, student, or personnel identifiers · Confidential peer-review material · Restricted grant documents · Unpublished intellectual property · Data prohibited by institutional policy, ethics approval, or a data-sharing agreement.</p>"},
+  {t:"p", html:"ChatGPT Edu may include institutional privacy and administrative controls, but these do not replace your institution’s research ethics, confidentiality, data-protection, or publication requirements."},
+  {t:"resp", id:"begin_task", label:"The repetitive academic task I would like to improve", ph:"e.g. screening new articles every week, preparing reviewer responses…", rows:2}
+]},
+{ id:"signin", num:"2", title:"Sign in to ChatGPT Edu", blocks:[
+  {t:"steps", items:["Open your institution’s ChatGPT Edu link or the ChatGPT website used by your university.","Select <b>Log in</b>.","Choose your institutional sign-in method, such as university email or SSO.","Confirm that you are in the university-managed workspace. The workspace name is usually shown in the account or workspace menu.","If you cannot sign in, contact institutional IT or the ChatGPT workspace administrator."]},
+  {t:"note", kind:"warn", html:"<p>Do not create a personal account and use it as a workaround for uploading institutional research data.</p>"},
+  {t:"h", text:"Identify the main areas"},
+  {t:"table", head:["Area","Purpose"], rows:[["New chat","Start a focused conversation"],["Projects","Keep chats, files, and instructions together"],["File upload","Add papers, spreadsheets, presentations, or other supported files"],["Search or web browsing","Find current public information, when enabled"],["Data analysis","Inspect files, run code, and create charts, when enabled"],["Settings","Review privacy, personalization, and workspace options"]]},
+  {t:"p", html:"The exact layout may differ. Your institution may restrict deep research, connectors, memory, custom GPTs, or other tools."},
+  {t:"check", id:"signin_ok", items:["I am signed in to the university-managed workspace.","I can find New chat, Projects and File upload."]},
+  {t:"resp", id:"signin_missing", label:"Any feature that is missing or disabled in my workspace?", ph:"e.g. deep research not visible", rows:2}
+]},
+{ id:"project", num:"3", title:"Create a research Project", blocks:[
+  {t:"p", html:"A Project is useful for long-running research because it keeps related chats, files, and instructions together."},
+  {t:"steps", items:["In the sidebar, select <b>Projects</b> or the equivalent option.","Select <b>New project</b>.","Name it, for example, <code>Research Workflow Practice</code> or <code>My Grant Proposal</code>.","Open the Project.","If available, open the Project instructions/settings area.","Add the following instructions:"]},
+  {t:"prompt", label:"Project instructions", text:"This Project supports research on faculty use of generative AI in higher education. Always distinguish evidence from interpretation. Mark assumptions clearly. Use “Not reported” when information is absent. Do not invent sources, quotations, data, or results. Identify disciplinary differences, privacy risks, academic-integrity concerns, and questions requiring researcher approval. Preserve uncertainty and provide structured outputs suitable for academic review."},
+  {t:"steps", start:7, items:["Upload only files that you are authorized to use.","Start a new chat inside the Project."]},
+  {t:"h", text:"Why Projects help"},
+  {t:"p", html:"Projects reduce repeated explanation. The system can use the Project’s instructions and uploaded materials as context for later conversations. Shared Projects and available file limits depend on workspace settings."},
+  {t:"check", id:"project_ok", items:["My Project exists and has instructions.","I have opened a new chat inside the Project."]},
+  {t:"resp", id:"project_name", label:"My Project name", ph:"e.g. Research Workflow Practice", rows:1}
+]},
+{ id:"workflow", num:"4", title:"The basic ChatGPT workflow", blocks:[
+  {t:"p", html:"Use this sequence for almost every academic task:"},
+  {t:"steps", items:["Define the goal.","Provide context.","State the exact task.","Specify the output format.","Ask for assumptions and missing information.","Ask for a critique or quality check.","Verify the result before using it."]},
+  {t:"h", text:"Weak and strong requests"},
+  {t:"table", head:["Weak request","Stronger request"], rows:[["Help with my research","Develop three researchable questions about AI-assisted doctoral supervision in public universities. Identify data sources, methods, and feasibility concerns."],["Analyze this data","Audit this CSV for missing values, duplicates, inconsistent categories, and impossible values before any statistical analysis."],["Improve my paper","Identify unsupported claims and unclear transitions in the discussion section without changing the technical meaning."]]},
+  {t:"h", text:"Practice"},
+  {t:"resp", id:"workflow_rewrite", label:"Rewrite one weak request from your own work as a stronger request", hint:"Write the weak version first, then the stronger version. Include population, context, task, output format and constraints.", ph:"Weak: …\nStronger: …", rows:4}
+]},
+{ id:"race", num:"5", short:"R-A-C-E prompting", title:"The R-A-C-E prompting framework", blocks:[
+  {t:"cards", items:[["R · Role","Tell ChatGPT which perspective to use. Example: Act as a qualitative research-methods adviser."],["A · Assignment","State exactly what it should do. Example: Critique the interview protocol."],["C · Context","Provide the question, discipline, files, data, audience, and constraints."],["E · Evaluation","Explain how the result should be checked. Example: Flag unsupported assumptions, missing ethical safeguards, and contradictions."]]},
+  {t:"h", text:"Starter prompt"},
+  {t:"prompt", label:"Starter prompt", text:"Act as a [role]. My task is to [specific task]. Use the following context: [topic, question, files, or data]. Return the result as a [table, checklist, memo, outline, or step-by-step plan]. State assumptions, identify missing information, distinguish evidence from interpretation, and do not invent sources, quotations, data, or results."},
+  {t:"h", text:"Practice: build your own R-A-C-E prompt"},
+  {t:"builder"},
+  {t:"h", text:"Useful follow-up prompts"},
+  {t:"prompt", label:"Follow-up", text:"What information is missing before you can answer reliably?"},
+  {t:"prompt", label:"Follow-up", text:"Which parts of your answer are facts, which are interpretations, and which are suggestions?"},
+  {t:"prompt", label:"Follow-up", text:"What could be wrong or misleading in your answer?"},
+  {t:"prompt", label:"Follow-up", text:"Give me two alternative interpretations and explain what evidence would distinguish them."},
+  {t:"prompt", label:"Follow-up", text:"Do not revise yet. First give me a diagnostic table of problems and recommended actions."},
+  {t:"resp", id:"race_followup", label:"Which follow-up prompt changed the answer most, and how?", rows:3}
+]},
+{ id:"act1", num:"6", short:"Activity 1 · Research brief", title:"Activity 1: Create a research brief about faculty AI adoption", tag:"Activity", blocks:[
+  {t:"p", html:"<b>Purpose:</b> turn a broad topic into a clearer and more manageable research starting point."},
+  {t:"h", text:"Step 1: Start the conversation"},
+  {t:"steps", items:["Open a new chat inside your Project.","Paste the prompt below.","Replace <code>[insert topic]</code> with your topic."]},
+  {t:"prompt", label:"Step 1 · Scoping", text:"Act as a research-methods adviser.\n\nMy broad research interest is:\nFaculty use of generative AI in higher education.\n\nAsk me five questions to clarify the population, context, phenomenon, methodology, and intended contribution.\n\nThen propose three researchable questions.\n\nFor each question, identify:\n- Key concepts\n- Possible data sources\n- Suitable methodology\n- Main feasibility concern\n- One unresolved assumption\n\nDo not invent evidence."},
+  {t:"h", text:"Step 2: Answer the questions"},
+  {t:"p", html:"Answer each clarification question. If you do not know, write <code>I do not know yet</code>. Do not let ChatGPT fill in important information silently."},
+  {t:"resp", id:"act1_answers", label:"ChatGPT’s five questions and my answers", rows:6},
+  {t:"h", text:"Step 3: Request a brief"},
+  {t:"prompt", label:"Step 3 · Brief", text:"Using my answers, prepare a one-page research brief with:\n- Working title\n- Research problem\n- Background\n- Possible research gap\n- Aim\n- Research questions\n- Key concepts\n- Potential contribution\n- Possible data sources\n- Ethical concerns\n- Feasibility concerns\n- Unresolved questions\n\nLabel suggestions as SUGGESTION and assumptions as ASSUMPTION."},
+  {t:"resp", id:"act1_brief", label:"My working title and main research question", rows:3},
+  {t:"h", text:"Step 4: Critique the brief"},
+  {t:"prompt", label:"Step 4 · Critique", text:"Act as a skeptical academic colleague.\n\nCreate a table with:\nIssue | Why it matters | Suggested correction | Confidence\n\nCheck whether:\n- The problem is too broad\n- The questions are answerable\n- The concepts are defined\n- The proposed methods match the questions\n- The novelty is overstated\n- The project is feasible and ethically acceptable\n\nDo not rewrite the brief yet."},
+  {t:"resp", id:"act1_critique", label:"The two most important issues the critique found", rows:3},
+  {t:"h", text:"Reflection"},
+  {t:"rating", id:"act1_rating", label:"How useful was the output overall?"},
+  {t:"resp", id:"act1_r1", label:"Which output was useful?", rows:2},
+  {t:"resp", id:"act1_r2", label:"Which part was generic?", rows:2},
+  {t:"resp", id:"act1_r3", label:"What must be independently verified?", rows:2},
+  {t:"resp", id:"act1_r4", label:"What would a disciplinary expert add?", rows:2}
+]},
+{ id:"act2", num:"7", short:"Activity 2 · Literature discovery", title:"Activity 2: Literature discovery about generative AI in higher education", tag:"Activity", blocks:[
+  {t:"h", text:"7.1 Develop a search strategy"},
+  {t:"prompt", label:"7.1 · Search strategy", text:"Develop a transparent literature-search strategy for this question:\nHow are faculty members using generative AI in higher education, and what factors influence responsible adoption?\n\nProvide:\n- Main concepts\n- Synonyms for each concept\n- Boolean search strings\n- Suggested databases\n- Inclusion criteria\n- Exclusion criteria\n- Date range\n- Language restrictions\n- Screening questions\n- Potential sources of bias\n\nDo not claim that a search has been conducted."},
+  {t:"note", kind:"info", html:"<p>This designs a search strategy. It does not prove that a database search has been run or that the strategy is complete.</p>"},
+  {t:"resp", id:"act2_boolean", label:"The Boolean search string I would use", ph:"(\"generative AI\" OR ChatGPT …) AND (faculty OR …) AND (\"higher education\" OR …)", rows:3},
+  {t:"h", text:"7.2 Search current information, if enabled"},
+  {t:"steps", items:["Select the approved web-search or deep-research option.","State the topic, population, geography, date range, and source types.","Request a sources-used section.","Ask the system to separate evidence from interpretation.","Review the sources before using the report."]},
+  {t:"prompt", label:"7.2 · Search", text:"Investigate [topic] using sources from [date range]. Focus on [population, geography, discipline, or context]. Produce a structured briefing with major themes, areas of agreement, disagreements, limitations, and possible gaps. Include the sources used and clearly distinguish evidence from interpretation. Do not state that a gap is genuine unless the evidence supports that conclusion."},
+  {t:"resp", id:"act2_search", label:"Main themes found, and one source I still need to check", rows:3},
+  {t:"h", text:"7.3 Upload articles or abstracts"},
+  {t:"steps", items:["Select the attachment or upload button.","Choose the files.","Wait until the upload finishes.","Confirm that the correct files appear in the chat.","Do not upload material you are not authorized to share."]},
+  {t:"h", text:"7.4 Extract evidence"},
+  {t:"prompt", label:"7.4 · Extract", text:"Create an evidence-extraction table from the supplied documents.\n\nUse one row per study and these columns:\n- Full citation\n- Research purpose\n- Country or context\n- Population and sample\n- Research design\n- Measures or data sources\n- Main findings\n- Limitations reported by authors\n- Limitations inferred from the study\n- Relevance to my research question\n- Exact supporting passage or page reference\n- Confidence\n\nIf information is absent, write NOT REPORTED. Do not infer missing sample sizes, methods, or findings."},
+  {t:"resp", id:"act2_extract", label:"One row I checked against the original paper: was it accurate?", rows:3},
+  {t:"h", text:"7.5 Identify patterns and gaps"},
+  {t:"prompt", label:"7.5 · Patterns", text:"Using only the evidence table and uploaded sources:\n\n1. Group studies by research design.\n2. Identify areas of agreement.\n3. Identify contradictory findings.\n4. Identify underrepresented populations or contexts.\n5. Distinguish an actual research gap from a general need for more research.\n6. Identify weakly supported claims.\n7. Recommend three defensible research directions.\n\nFor each conclusion, list the studies that support it."},
+  {t:"resp", id:"act2_gap", label:"One defensible research gap, with the studies that support it", rows:3},
+  {t:"h", text:"7.6 Verify citations"},
+  {t:"prompt", label:"7.6 · Verify", text:"List every source used. For each source, provide:\n- Full citation\n- DOI or stable URL\n- Claim supported\n- Exact location of supporting evidence\n- Confidence that the source and claim match\n\nIf you cannot verify a source, label it UNVERIFIED."},
+  {t:"note", kind:"warn", html:"<p>Never cite a source merely because it appears in ChatGPT’s response. Open the source and check the claim yourself.</p>"},
+  {t:"check", id:"act2_verify", items:["I opened each source and confirmed it exists.","I checked that each source supports the claim attached to it."]},
+  {t:"resp", id:"act2_unverified", label:"How many sources were UNVERIFIED or wrong?", rows:2}
+]},
+{ id:"act3", num:"8", short:"Activity 3 · Survey analysis", title:"Activity 3: Analyze a faculty survey about generative AI", tag:"Activity", blocks:[
+  {t:"h", text:"8.1 Prepare a safe file"},
+  {t:"p", html:"For the first exercise, use a public, synthetic, or de-identified faculty survey dataset. A useful practice dataset may contain discipline, academic rank, prior AI experience, frequency of AI use, main AI tasks, perceived usefulness, perceived risk, confidence in verification, institutional support, and intention to continue using AI."},
+  {t:"check", id:"act3_safe", items:["Remove names, emails, identification numbers, and free-text identifiers.","Keep the original file unchanged.","Save a separate working copy.","Write down what each variable means, if known."]},
+  {t:"h", text:"8.2 Upload the file"},
+  {t:"steps", items:["Open a new chat inside your Project.","Select the file-upload button.","Choose the CSV or spreadsheet.","Wait for the upload to complete.","Confirm that the file appears before requesting analysis."]},
+  {t:"h", text:"8.3 Audit the data first"},
+  {t:"prompt", label:"8.3 · Audit", text:"Inspect this faculty survey dataset before analyzing it.\n\nReport:\n- Number of rows and columns\n- Variable names and data types\n- Missing values\n- Duplicate rows\n- Impossible or suspicious values\n- Potential outliers\n- Inconsistent category labels\n- Variables that may contain personally identifying information\n- Questions I should answer before proceeding\n\nDo not modify the original data."},
+  {t:"resp", id:"act3_audit", label:"Problems the audit found in the data", rows:3},
+  {t:"h", text:"8.4 Request an analysis plan"},
+  {t:"prompt", label:"8.4 · Plan", text:"Based on the research question and this dataset, propose an analysis plan.\n\nResearch question:\nWhich factors are associated with faculty members’ intention to continue using generative AI?\n\nInclude:\n- Descriptive statistics\n- Appropriate visualizations\n- Candidate inferential tests or models\n- Assumptions to check\n- Missing-data strategy\n- Potential confounders\n- Alternative explanations\n- Analyses that should not be performed\n\nDo not execute the analysis yet."},
+  {t:"h", text:"8.5 Review the plan"},
+  {t:"check", id:"act3_review", items:["Does it answer the research question?","Are the variables measured appropriately?","Is the sample size adequate?","Does the method fit the study design?","What assumptions must be checked?","Should a statistician or methodologist review the plan?"]},
+  {t:"resp", id:"act3_plan", label:"What I changed or questioned in the plan before approving it", rows:3},
+  {t:"h", text:"8.6 Execute the approved plan"},
+  {t:"prompt", label:"8.6 · Execute", text:"Execute the approved analysis plan.\n\nFor every analysis:\n- State the purpose\n- State the assumptions\n- Report the result\n- Provide a visualization where useful\n- Explain the result in plain language\n- Distinguish association from causation\n- Identify limitations\n- Show the code used\n- Make the analysis reproducible\n\nDo not invent results."},
+  {t:"resp", id:"act3_result", label:"One result, written as an association (not a cause)", ph:"e.g. Perceived usefulness is associated with stronger intention to continue using AI in this sample.", rows:2},
+  {t:"h", text:"8.7 Request a statistical critique"},
+  {t:"prompt", label:"8.7 · Critique", text:"Act as an independent statistical reviewer.\n\nReview the analysis for:\n- Incorrect test selection\n- Violated assumptions\n- Multiple-comparison problems\n- Missing-data bias\n- Overinterpretation\n- Unsupported causal claims\n- Missing sensitivity analyses\n- Inadequate reporting\n- Reproducibility problems\n\nReturn:\nIssue | Evidence | Severity | Recommended action"},
+  {t:"note", kind:"tip", html:"<p>Keep the original dataset, cleaned dataset, analysis plan, code, and results separate. Record the prompts used.</p>"},
+  {t:"resp", id:"act3_critique", label:"The most severe issue the reviewer found", rows:2}
+]},
+{ id:"act4", num:"9", short:"Activity 4 · Manuscript", title:"Activity 4: Develop a manuscript about faculty generative-AI use", tag:"Activity", blocks:[
+  {t:"h", text:"9.1 Create an outline"},
+  {t:"prompt", label:"9.1 · Outline", text:"Create a manuscript outline for the following study:\nFaculty Use of Generative AI in Higher Education: Benefits, Risks, and Institutional Support.\n\nFor each section, provide:\n- Purpose\n- Main claim\n- Evidence required\n- Likely reader question\n- Common weakness to avoid\n\nDo not invent results."},
+  {t:"h", text:"9.2 Build a claim-evidence map"},
+  {t:"prompt", label:"9.2 · Claim-evidence", text:"Construct a claim-evidence map for this manuscript.\n\nColumns:\n- Section\n- Claim\n- Supporting evidence\n- Source or result\n- Strength of support\n- Potential overstatement\n- Suggested revision\n\nUse NOT SUPPORTED where evidence is absent."},
+  {t:"resp", id:"act4_claim", label:"One claim marked NOT SUPPORTED or overstated, and how I would revise it", rows:3},
+  {t:"h", text:"9.3 Revise a paragraph"},
+  {t:"prompt", label:"9.3 · Revise", text:"Revise the following passage for clarity and concision while preserving:\n- Meaning\n- Technical qualifications\n- Uncertainty\n- Citations\n- Disciplinary terminology\n\nReturn:\n1. Revised version\n2. Substantive changes made\n3. Claims requiring author verification\n4. Any meaning that may have changed unintentionally\n\nPassage:\n[paste paragraph]"},
+  {t:"p", html:"Compare the original and revised versions. Look for stronger claims, removed qualifications, changed causal language, altered terminology, and lost limitations."},
+  {t:"resp", id:"act4_revise", label:"Did the revision change the meaning anywhere? Where?", rows:3},
+  {t:"h", text:"9.4 Simulate peer review"},
+  {t:"prompt", label:"9.4 · Peer review", text:"Act as a skeptical peer reviewer.\n\nReview the manuscript for:\n- Significance\n- Originality\n- Theoretical coherence\n- Methodological rigor\n- Evidence quality\n- Interpretation\n- Limitations\n- Structure and clarity\n- Ethical concerns\n\nReturn:\nMajor concern | Evidence from manuscript | Why it matters | Recommended response"},
+  {t:"h", text:"9.5 Prepare a response-to-reviewers matrix"},
+  {t:"prompt", label:"9.5 · Response matrix", text:"Create a response-to-reviewers matrix with:\n- Reviewer comment\n- Underlying concern\n- Proposed response\n- Manuscript change required\n- Location of change\n- Evidence needed\n- Decision: accept, partially accept, or respectfully contest\n\nDo not write a defensive response."},
+  {t:"resp", id:"act4_review", label:"The major concern I would address first", rows:2}
+]},
+{ id:"act5", num:"10", short:"Activity 5 · Grant proposal", title:"Activity 5: Develop a grant proposal about responsible faculty AI adoption", tag:"Activity", blocks:[
+  {t:"h", text:"10.1 Analyze a funding call"},
+  {t:"prompt", label:"10.1 · Funding call", text:"Analyze this funding call for a project titled “Building Responsible Generative AI Capacity among University Faculty.” Extract:\n- Strategic priorities\n- Eligible applicants\n- Eligible activities\n- Required sections\n- Evaluation criteria\n- Required partnerships\n- Budget rules\n- Timeline\n- Mandatory attachments\n- Ambiguous or high-risk requirements\n\nCreate a compliance checklist:\nRequirement | Where addressed | Evidence needed | Status | Risk if missed\n\nCite or quote the relevant part of the call for every mandatory requirement."},
+  {t:"note", kind:"warn", html:"<p>Compare the result with the original funder document. For high-stakes requirements, confirm details with the funder or your institutional research office.</p>"},
+  {t:"resp", id:"act5_call", label:"One ambiguous or high-risk requirement I need to confirm", rows:2},
+  {t:"h", text:"10.2 Map a proposal to the rubric"},
+  {t:"prompt", label:"10.2 · Rubric", text:"Map my proposal against the supplied evaluation criteria.\n\nReturn:\nCriterion | Proposal section | Evidence currently provided | Missing evidence | Strength | Recommended improvement\n\nDo not invent evidence or institutional commitments."},
+  {t:"h", text:"10.3 Simulate a panel review"},
+  {t:"prompt", label:"10.3 · Panel", text:"Act as a grant-panel reviewer using the supplied rubric.\n\nScore the proposal against each criterion.\n\nFor each criterion, provide:\n- Strengths\n- Weaknesses\n- Missing evidence\n- Reviewer concern\n- Specific improvement\n\nDo not make the proposal sound better than it is."},
+  {t:"h", text:"10.4 Perform a final consistency check"},
+  {t:"prompt", label:"10.4 · Consistency", text:"Perform a final compliance and consistency check.\n\nIdentify contradictions in:\n- Aims\n- Methods\n- Timeline\n- Outputs\n- Outcomes\n- Budget narrative\n- Partnerships\n- Impact claims\n\nFlag every statement requiring factual or institutional verification. Return a prioritized revision checklist."},
+  {t:"resp", id:"act5_check", label:"The weakest criterion and the evidence it is missing", rows:3}
+]},
+{ id:"auto", num:"11", short:"Automated workflow", title:"Design an automated research workflow for faculty AI-adoption research", tag:"Activity", blocks:[
+  {t:"p", html:"Automation is most appropriate for repeatable preparation, organization, and monitoring. Human approval should remain mandatory for submissions, sensitive communications, consequential decisions, and final interpretations."},
+  {t:"h", text:"Workflow template: fill it in"},
+  {t:"form", id:"wf", rows:[["Trigger","What starts the workflow?"],["Inputs","What files, links, or data are required?"],["Actions","What happens step by step?"],["Decision points","Where is human approval required?"],["Outputs","What should be produced?"],["Quality checks","How will errors be detected?"],["Escalation","When must the workflow stop?"],["Record","What should be retained?"]]},
+  {t:"h", text:"Workflow-design prompt"},
+  {t:"prompt", label:"Workflow design", text:"Design a semi-automated academic workflow for investigating faculty adoption of generative AI in higher education.\n\nReturn:\n1. Objective\n2. Required inputs\n3. Sequential steps\n4. Where ChatGPT can assist\n5. Where human approval is mandatory\n6. Potential failure modes\n7. Quality-control checks\n8. Final output format\n9. A reusable prompt for each step\n\nThe workflow must stop when evidence is missing, sources cannot be verified, or a consequential decision is required."},
+  {t:"h", text:"Example: weekly literature digest"},
+  {t:"table", head:["Element","Example"], rows:[["Trigger","Every Friday afternoon."],["Inputs","Selected journals, keywords, date range, and research question."],["Actions","Find new items, remove duplicates, classify relevance, summarize methods and findings, and produce a reading list."],["Human approval","Faculty member verifies relevance and citations."],["Output","One-page digest and prioritized reading list."],["Stop condition","A source cannot be verified or relevance is ambiguous."]]}
+]},
+{ id:"multi", num:"12", title:"Multi-agent collaboration", tag:"Activity", blocks:[
+  {t:"h", text:"Assign specialized roles"},
+  {t:"table", head:["Agent","Responsibility","Output"], rows:[["Literature agent","Find and organize evidence","Verified evidence table"],["Methods agent","Check alignment and validity","Methods critique"],["Data agent","Inspect and analyze data","Analysis and code"],["Argument agent","Map claims to evidence","Claim-evidence matrix"],["Writing agent","Improve structure and expression","Draft or revision"],["Reviewer agent","Challenge the work","Prioritized weaknesses"],["Integrity agent","Check citations, privacy, and disclosure","Integrity checklist"]]},
+  {t:"h", text:"Orchestration prompt"},
+  {t:"prompt", label:"Orchestrator", text:"You are the orchestrator of a research workflow.\n\nObjective:\nInvestigate how faculty members use generative AI and what factors influence responsible adoption.\n\nRun these stages in order:\n1. Literature mapper\n2. Research-gap analyst\n3. Methods critic\n4. Data or evidence analyst\n5. Argument architect\n6. Drafting assistant\n7. Reviewer and integrity checker\n\nAt each stage:\n- Use only available information\n- State assumptions\n- Identify missing evidence\n- Produce a structured output\n- Do not silently repair contradictions\n\nBefore moving to the next stage, provide a handoff note containing:\n- Inputs used\n- Outputs produced\n- Uncertainties\n- Contradictions\n- Questions requiring researcher approval"},
+  {t:"h", text:"Handoff checklist"},
+  {t:"check", id:"handoff", items:["What did this agent receive?","What did it produce?","What sources or files did it use?","What assumptions did it make?","What remains uncertain?","What contradictions were found?","What must the faculty member decide?"]},
+  {t:"resp", id:"multi_handoff", label:"One handoff note from the workflow, and the decision it asked me to make", rows:4}
+]},
+{ id:"agents", num:"13", short:"Agents in ChatGPT Edu", title:"Use the Agents option in ChatGPT Edu", tag:"Activity", blocks:[
+  {t:"note", kind:"info", html:"<p>This section is for participants whose ChatGPT Edu workspace displays <b>Agents</b>. Workspace administrators may control whether Agents are available and which apps or tools an Agent can use.</p>"},
+  {t:"h", text:"13.1 Open Agents"},
+  {t:"steps", items:["Open ChatGPT Edu.","Select <b>Explore</b> in the sidebar, if it is visible.","Select <b>Agents</b>.","Review the available agents. Depending on your workspace, you may see agents you created, agents shared with the workspace, or templates.","Select an existing agent for a quick demonstration, or select <b>Create</b> to build a new agent."]},
+  {t:"note", kind:"warn", html:"<p>If <b>Agents</b> is not visible, do not change workspace settings. Ask the facilitator or administrator whether it is enabled. Continue the exercises using a Project and the prompts in this manual (see 13.9).</p>"},
+  {t:"check", id:"ag_open", items:["I can see Agents in my workspace."]},
+  {t:"h", text:"13.2 Create a faculty AI-adoption research agent"},
+  {t:"p", html:"Select <b>Create</b> and describe the agent you want to build. Use the following description:"},
+  {t:"prompt", label:"13.2 · Agent description", text:"Create a research assistant for investigating faculty adoption of generative AI in higher education.\n\nThe agent should help me:\n- Discover and organize literature\n- Extract evidence from supplied studies\n- Compare reported benefits and risks\n- Identify disciplinary and institutional differences\n- Analyze a supplied, de-identified faculty survey\n- Draft research briefs, manuscript sections, and grant concepts\n- Challenge unsupported claims\n\nThe agent must:\n- Distinguish evidence from interpretation\n- State assumptions and uncertainty\n- Use NOT REPORTED when information is absent\n- Never invent sources, quotations, data, or results\n- Ask for approval before making consequential decisions\n- Stop when a source cannot be verified or sensitive data is detected"},
+  {t:"p", html:"Review the proposed plan before selecting <b>Build this agent</b> or the equivalent confirmation button."},
+  {t:"h", text:"13.3 Configure the Agent"},
+  {t:"p", html:"When the Agent builder presents configuration options, review:"},
+  {t:"check", id:"ag_config", items:["Agent name","Instructions","Model or reasoning setting, if available","Files or knowledge sources","Apps and connected tools","Sharing permissions","Whether the Agent can take actions"]},
+  {t:"p", html:"For the session, use the name: <b>Faculty Generative AI Research Assistant</b>"},
+  {t:"note", kind:"warn", html:"<p>Do not connect email, calendar, cloud storage, or other applications unless your institution has approved them and the activity requires them.</p>"},
+  {t:"h", text:"13.4 Preview before creating"},
+  {t:"p", html:"Use <b>Preview</b> if available. Test the Agent with this prompt:"},
+  {t:"prompt", label:"13.4 · Preview test", text:"I want to study how faculty members use generative AI in higher education. Before suggesting a method, ask me five clarification questions about the faculty population, institutional context, AI tasks, intended contribution, and available data. Do not assume that generative AI improves productivity."},
+  {t:"p", html:"Check whether the Agent:"},
+  {t:"check", id:"ag_preview", items:["Asks useful clarification questions","Avoids unsupported claims","Separates facts from suggestions","Identifies missing information","Mentions ethical or privacy concerns","Avoids deciding the research design too quickly"]},
+  {t:"p", html:"If the result is weak, return to the Agent instructions and add the missing requirement. Then preview again."},
+  {t:"resp", id:"ag_added", label:"What I added to the Agent instructions after previewing", rows:3},
+  {t:"h", text:"13.5 Run the Agent on the research case"},
+  {t:"p", html:"After creating or opening the Agent, use:"},
+  {t:"prompt", label:"13.5 · Run", text:"Help me design a study of faculty adoption of generative AI in higher education.\n\nWork in stages:\n1. Clarify the research problem.\n2. Propose three research questions.\n3. Recommend possible data sources.\n4. Compare survey, interview, and mixed-methods designs.\n5. Identify ethical, privacy, and academic-integrity risks.\n6. Produce a one-page research brief.\n\nAt each stage, show assumptions, uncertainties, and questions requiring my approval. Do not invent evidence."},
+  {t:"resp", id:"ag_run", label:"The three research questions the Agent proposed", rows:4},
+  {t:"h", text:"13.6 Keep control of Agent actions"},
+  {t:"p", html:"When the Agent asks for clarification or confirmation:"},
+  {t:"steps", items:["Read the proposed action.","Check the website, file, app, or data it wants to use.","Confirm that the action is necessary and authorized.","Approve only the specific action you understand.","Interrupt or stop the Agent if it moves beyond the research task."]},
+  {t:"note", kind:"warn", html:"<p>Never approve an action simply because the Agent requests it. Extra caution is required when an Agent can access apps, files, websites, or external services.</p>"},
+  {t:"h", text:"13.7 Agent quality-control prompt"},
+  {t:"p", html:"After the Agent produces an output, paste:"},
+  {t:"prompt", label:"13.7 · Audit", text:"Audit your previous work as an independent research reviewer.\n\nReport:\n- Claims supported by evidence\n- Claims that are interpretations\n- Claims that are unsupported\n- Assumptions made\n- Sources that require verification\n- Possible disciplinary or sampling bias\n- Privacy or ethics concerns\n- Decisions that require faculty approval\n\nDo not rewrite the output yet."},
+  {t:"resp", id:"ag_audit", label:"Claims the audit marked unsupported, and decisions it left for me", rows:3},
+  {t:"h", text:"13.8 Save the Agent output to the Project"},
+  {t:"steps", items:["Copy the useful research brief, evidence table, or workflow.","Return to the <b>Faculty Generative AI Adoption Study</b> Project.","Start a new chat titled, for example, <code>Agent output – initial research brief</code>.","Paste the output.","Add the date, Agent name, files used, and verification status.","Record which claims have been checked and which remain unverified."]},
+  {t:"check", id:"ag_saved", items:["I saved the Agent output to my Project with its verification status."]},
+  {t:"h", text:"13.9 If Agents is unavailable"},
+  {t:"list", items:["Use a ChatGPT Project with the Project instructions in Section 3.","Use ChatGPT Work for longer, multi-step research tasks if it is available in your workspace.","Use an ordinary chat and run the staged prompts in Sections 6–12 manually."]},
+  {t:"note", kind:"tip", html:"<p>The research workflow remains valid even when the Agents interface is unavailable.</p>"}
+]},
+{ id:"resp", num:"14", short:"Responsible use", title:"Responsible use and verification in the case study", blocks:[
+  {t:"h", text:"The researcher remains responsible for"},
+  {t:"p", html:"Research questions · Evidence selection · Analysis decisions · Interpretation · Citations · Manuscript content · Grant claims · Ethics compliance · Final submission"},
+  {t:"h", text:"Five-question verification test"},
+  {t:"check", id:"five", items:["What evidence supports this output?","Can I verify it independently?","Did the system distinguish fact from interpretation?","Could the output be biased or incomplete?","Would I be comfortable defending this statement to a reviewer?"]},
+  {t:"h", text:"Verification prompt"},
+  {t:"prompt", label:"Verify", text:"For every important claim in the response, identify the supporting source, file, data point, or result. If no support is available, label the claim UNSUPPORTED. Separate direct evidence, interpretation, and recommendation. Do not fill missing evidence with an assumption."},
+  {t:"h", text:"Privacy checklist"},
+  {t:"check", id:"privacy", items:["Is the file authorized for upload?","Has it been de-identified?","Could free text reveal a person or organization?","Does ethics approval or a data-sharing agreement apply?","Is the workspace configured for this information?","Should I use a synthetic or public file instead?"]},
+  {t:"h", text:"Authorship and disclosure"},
+  {t:"p", html:"Check journal, funder, publisher, and institutional policies before submission. Keep a record of significant AI assistance, especially when it affects analysis, interpretation, coding, translation, or substantial drafting. AI systems cannot accept responsibility for academic work and should not be listed as authors."},
+  {t:"resp", id:"resp_unsupported", label:"A claim from today that the verification prompt marked UNSUPPORTED", rows:2}
+]},
+{ id:"trouble", num:"15", title:"Troubleshooting", blocks:[
+  {t:"table", head:["Problem","What to try"], rows:[["Cannot sign in","Use the institutional route or contact IT."],["Feature is missing","It may be disabled by the workspace administrator. Use ordinary chat or ask the facilitator."],["Response is too general","Add discipline, population, context, files, output format, and evaluation criteria."],["Citation looks suspicious","Ask for verification, then check the original source yourself."],["Analysis seems wrong","Return to the research question, inspect assumptions, and request a statistical critique."],["Answer is too long","Specify audience, word limit, structure, and number of recommendations."],["File will not upload","Check file type, size, permissions, and whether it contains restricted data."],["Task was misunderstood","Explain the misunderstanding and ask ChatGPT to restate the task before continuing."],["Revision changed meaning","Request a side-by-side comparison and a list of substantive changes."]]},
+  {t:"resp", id:"trouble_issue", label:"A problem I ran into today, and what fixed it", rows:2}
+]},
+{ id:"plan", num:"16", title:"Personal implementation plan", blocks:[
+  {t:"p", html:"Complete this before leaving."},
+  {t:"form", id:"plan", rows:[["Academic task I will improve",""],["Current bottleneck",""],["What I will ask ChatGPT to do",""],["What must remain under my control",""],["Files or context required",""],["Verification steps",""],["Privacy or ethics concern",""],["First small experiment",""],["Date I will test it",""]]},
+  {t:"h", text:"Recommended first experiments"},
+  {t:"list", items:["Create an evidence table from three papers.","Critique one research question.","Audit a small public dataset.","Prepare a funding-call compliance checklist.","Create a claim-evidence map for an abstract.","Prepare a response-to-reviewers matrix."]}
+]},
+{ id:"library", num:"17", title:"Quick-reference prompt library", blocks:[
+  {t:"prompt", label:"Clarify first", text:"Before answering, ask me the five most important questions needed to complete this task reliably."},
+  {t:"prompt", label:"Assumptions", text:"List every assumption you are making. Separate necessary assumptions from optional assumptions."},
+  {t:"prompt", label:"Know / infer / unknown", text:"Identify what you know, what you infer, and what you do not know."},
+  {t:"prompt", label:"Critique before rewrite", text:"Do not rewrite this yet. First identify weaknesses, missing evidence, contradictions, and risks."},
+  {t:"prompt", label:"No guessing", text:"If information is absent, write NOT REPORTED. Do not infer, guess, or create a plausible value."},
+  {t:"prompt", label:"Table output", text:"Return the answer as a table with the columns: [insert columns]. Keep each cell concise."},
+  {t:"prompt", label:"Approval gate", text:"Stop before making a consequential decision and ask me for approval."}
+]},
+{ id:"finish", num:"18", short:"Final checklist & exit ticket", title:"Final checklist and exit ticket", blocks:[
+  {t:"h", text:"Final checklist before using any AI output"},
+  {t:"check", id:"final", items:["Is the source real and verified?","Does the citation support the claim?","Are calculations and code correct?","Are limitations preserved?","Are assumptions visible?","Is the interpretation appropriate for the method and data?","Are privacy and ethics requirements satisfied?","Have journal, funder, or institutional AI-use policies been checked?","Can I explain and defend the final work?"]},
+  {t:"note", kind:"info", html:"<p><b>Closing principle:</b> Use AI agents to accelerate preparation, organization, comparison, analysis, critique, and revision. Do not outsource scholarly judgment.</p>"},
+  {t:"h", text:"Exit ticket"},
+  {t:"resp", id:"exit_workflow", label:"One workflow I will test", rows:2},
+  {t:"resp", id:"exit_prompt", label:"One prompt I will reuse", rows:2},
+  {t:"resp", id:"exit_verify", label:"One verification step I will apply", rows:2},
+  {t:"resp", id:"exit_data", label:"One type of data I will not upload without authorization", rows:2},
+  {t:"resp", id:"exit_colleague", label:"One colleague or research group I will involve", rows:2},
+  {t:"rating", id:"exit_rating", label:"How useful was today’s session?"},
+  {t:"resp", id:"exit_feedback", label:"Notes to myself for next steps", rows:3},
+  {t:"submit"},
+  {t:"h", text:"Official resources"},
+  {t:"links", items:[["ChatGPT Edu at OpenAI","https://help.openai.com/en/articles/9377311-chatgpt-edu-at-openai"],["Projects in ChatGPT","https://help.openai.com/en/articles/10169521-projects-in-chatgpt"],["Deep research in ChatGPT","https://help.openai.com/en/articles/10500283-deep-research"],["ChatGPT capabilities overview","https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview"],["Data controls in ChatGPT","https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt"]]}
+]}
+];
+
+/* ------------------------------------------------------------------ */
+/* STATE: saved in localStorage                                        */
+/* ------------------------------------------------------------------ */
+let state = {};
+let storageOk = true;
+try { state = JSON.parse(localStorage.getItem(SETTINGS.storageKey) || "{}"); } catch (e) { storageOk = false; state = {}; }
+state.answers = state.answers || {}; state.done = state.done || {};
+let saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(SETTINGS.storageKey, JSON.stringify(state)); setSaved("Saved in this browser · " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})); }
+    catch (e) { setSaved("Not saved: download your answers before closing"); }
+  }, 300);
+}
+function setSaved(t) { document.getElementById("saveState").textContent = t; }
+
+/* ------------------------------------------------------------------ */
+/* RENDERING                                                          */
+/* ------------------------------------------------------------------ */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtPrompt = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="ph">[$1]</span>');
+const LABELS = {}; // key -> human label for export
+
+function block(b, sec) {
+  switch (b.t) {
+    case "p": return `<p>${b.html}</p>`;
+    case "h": return `<h3>${esc(b.text)}</h3>`;
+    case "list": return `<ul>${b.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
+    case "steps": return `<ol class="steps" ${b.start ? `style="counter-reset:s ${b.start - 1}"` : ""}>${b.items.map(i => `<li>${i}</li>`).join("")}</ol>`;
+    case "note": return `<div class="note ${b.kind}">${b.html}</div>`;
+    case "table": return `<div class="tbl"><table><thead><tr>${b.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${b.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    case "cards": return `<div class="cards">${b.items.map(([h, p]) => `<div class="mini"><h4>${esc(h)}</h4><p>${esc(p)}</p></div>`).join("")}</div>`;
+    case "links": return `<ul>${b.items.map(([t, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul>`;
+    case "prompt": return `<div class="prompt"><div class="prompt-bar"><i style="background:#F2703C"></i><i style="background:#E5579A"></i><i style="background:#6A4DE6"></i><span class="lbl">${esc(b.label || "Prompt")}</span><button class="copy" data-copy="${esc(b.text)}" aria-label="Copy prompt: ${esc(b.label || "")}">Copy</button></div><pre>${fmtPrompt(b.text)}</pre></div>`;
+    case "resp": {
+      const key = `${sec.id}.${b.id}`; LABELS[key] = b.label;
+      const tag = (b.rows || 3) <= 1 ? `<input type="text" id="${key}" data-key="${key}" placeholder="${esc(b.ph || "")}">` : `<textarea id="${key}" data-key="${key}" rows="${b.rows || 3}" placeholder="${esc(b.ph || "Type your response…")}"></textarea>`;
+      return `<div class="resp"><label for="${key}">${esc(b.label)}</label>${b.hint ? `<div class="hint">${esc(b.hint)}</div>` : ""}${tag}</div>`;
+    }
+    case "rating": {
+      const key = `${sec.id}.${b.id}`; LABELS[key] = b.label;
+      return `<div class="resp"><label id="${key}-l">${esc(b.label)}</label><div class="rating" role="radiogroup" aria-labelledby="${key}-l">${[1,2,3,4,5].map(n => `<label><input type="radio" name="${key}" value="${n}" data-key="${key}"> ${n}${n===1?" · not useful":n===5?" · very useful":""}</label>`).join("")}</div></div>`;
+    }
+    case "check": {
+      const key = `${sec.id}.${b.id}`;
+      return `<ul class="checks">${b.items.map((it, i) => { LABELS[`${key}.${i}`] = it; return `<li><label><input type="checkbox" data-key="${key}.${i}"><span>${esc(it)}</span></label></li>`; }).join("")}</ul>`;
+    }
+    case "form": {
+      return `<div class="ftable">${b.rows.map(([lbl, ph], i) => { const key = `${sec.id}.${b.id}.${i}`; LABELS[key] = lbl; return `<div class="frow"><label for="${key}">${esc(lbl)}</label><textarea id="${key}" data-key="${key}" rows="2" placeholder="${esc(ph || "")}"></textarea></div>`; }).join("")}</div>`;
+    }
+    case "builder": {
+      ["role","task","context","format","prompt"].forEach(k => LABELS["race.b_"+k] = "R-A-C-E builder: " + k);
+      return `<div class="builder">
+        <div><label for="race.b_role"><b style="background:#5B3FD9">R</b>Role</label><input type="text" id="race.b_role" data-key="race.b_role" placeholder="e.g. qualitative research-methods adviser"></div>
+        <div><label for="race.b_task"><b style="background:#C93D80">A</b>Assignment (specific task)</label><input type="text" id="race.b_task" data-key="race.b_task" placeholder="e.g. critique my interview protocol"></div>
+        <div class="full"><label for="race.b_context"><b style="background:#1A73A8">C</b>Context (topic, question, files or data)</label><textarea id="race.b_context" data-key="race.b_context" rows="2" placeholder="e.g. a study of faculty use of generative AI at a public university; protocol attached"></textarea></div>
+        <div><label for="race.b_format"><b style="background:#D9531F">E</b>Output format</label><select id="race.b_format" data-key="race.b_format"><option>table</option><option>checklist</option><option>memo</option><option>outline</option><option>step-by-step plan</option></select></div>
+        <div style="display:flex;align-items:end"><button class="btn" type="button" id="buildBtn">Build my prompt</button></div>
+      </div><div class="prompt" id="builtWrap" hidden><div class="prompt-bar"><i style="background:#F2703C"></i><i style="background:#E5579A"></i><i style="background:#6A4DE6"></i><span class="lbl">Your R-A-C-E prompt</span><button class="copy" id="builtCopy">Copy</button></div><pre id="builtPrompt"></pre></div>`;
+    }
+    case "submit": return `<div class="submit-panel" id="submitPanel">
+        <h3>Keep your answers</h3>
+        <p id="submitIntro"></p>
+        <div class="btns">
+          <button class="btn" type="button" data-action="download-md">⬇ Download answers (.md)</button>
+          <button class="btn ghost" type="button" data-action="download-json">⬇ Download data (.json)</button>
+          <button class="btn ghost" type="button" data-action="print">🖨 Print / save as PDF</button>
+          <button class="btn ghost" type="button" data-action="clear">🗑 Clear my answers</button>
+        </div>
+        </div>`;
+  }
+  return "";
+}
+
+function render() {
+  const main = document.getElementById("main"), nav = document.getElementById("navList");
+  main.innerHTML = SECTIONS.map(sec => `
+    <section class="sec" id="${sec.id}" aria-labelledby="${sec.id}-h">
+      <div class="sec-head"><div class="sec-num">${sec.num}</div><div><h2 id="${sec.id}-h">${esc(sec.title)}</h2>${sec.tag ? `<span class="tag">Hands-on ${esc(sec.tag)}</span>` : ""}</div></div>
+      ${sec.blocks.map(b => block(b, sec)).join("")}
+      <div class="complete-row"><span class="hint" style="color:var(--muted);font-size:14px">${sec.id === "finish" ? "Finished? Mark it complete, then download or print your answers above." : "Done with this section?"}</span>
+        <button class="btn ${state.done[sec.id] ? "green" : "ghost"}" type="button" data-done="${sec.id}" aria-pressed="${!!state.done[sec.id]}">${state.done[sec.id] ? "✓ Completed" : "Mark section complete"}</button></div>
+    </section>`).join("");
+  nav.innerHTML = SECTIONS.map(sec => `<li><a href="#${sec.id}" data-nav="${sec.id}" class="${state.done[sec.id] ? "done" : ""}"><span class="dot"><span>${sec.num}</span></span>${esc(sec.short || sec.title)}</a></li>`).join("");
+  // restore values
+  document.querySelectorAll("[data-key]").forEach(el => {
+    const v = state.answers[el.dataset.key];
+    if (el.type === "checkbox") el.checked = !!v;
+    else if (el.type === "radio") el.checked = v === el.value;
+    else if (v != null) el.value = v;
+  });
+  if (state.answers["race.b_prompt"]) showBuilt(state.answers["race.b_prompt"]);
+  // submit panel
+  document.getElementById("submitIntro").textContent = "Your answers are stored only in this browser and are never sent anywhere. Download or print them to keep a copy, for example before switching computers.";
+  if (!storageOk) setSaved("Browser storage is off: download your answers before closing");
+  updateProgress();
+  if (typeof io !== "undefined") document.querySelectorAll("section.sec").forEach(sc => io.observe(sc));
+}
+
+function updateProgress() {
+  const n = SECTIONS.length, d = SECTIONS.filter(s => state.done[s.id]).length;
+  document.getElementById("barFill").style.width = (100 * d / n) + "%";
+  document.getElementById("progText").textContent = `${d} of ${n} sections complete`;
+}
+
+/* ------------------------------------------------------------------ */
+/* EVENTS                                                             */
+/* ------------------------------------------------------------------ */
+document.addEventListener("input", e => {
+  const el = e.target; if (!el.dataset || !el.dataset.key) return;
+  state.answers[el.dataset.key] = el.type === "checkbox" ? el.checked : el.value; save();
+});
+document.addEventListener("change", e => {
+  const el = e.target; if (!el.dataset || !el.dataset.key) return;
+  state.answers[el.dataset.key] = el.type === "checkbox" ? el.checked : el.value; save();
+});
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button, a[data-nav]"); if (!t) return;
+  if (t.classList.contains("copy") && t.dataset.copy != null) return copyText(t.dataset.copy, t);
+  if (t.id === "builtCopy") return copyText(document.getElementById("builtPrompt").textContent, t);
+  if (t.id === "buildBtn") return buildPrompt();
+  if (t.dataset.done) { const id = t.dataset.done; state.done[id] = !state.done[id]; save(); render(); document.getElementById(id).querySelector("[data-done]").focus(); if (state.done[id]) toast("Section marked complete"); return; }
+  if (t.dataset.nav && window.innerWidth <= 900) toggleMenu(false);
+  const a = t.dataset.action;
+  if (a === "download-md") download(`AI-agents-hands-on-${slug()}.md`, toMarkdown(), "text/markdown");
+  if (a === "download-json") download(`AI-agents-hands-on-${slug()}.json`, JSON.stringify(payload(), null, 2), "application/json");
+  if (a === "print") window.print();
+  if (a === "clear" && confirm("Clear all your answers from this browser? Download them first if you want to keep them.")) { state = {answers:{}, done:{}}; try { localStorage.removeItem(SETTINGS.storageKey); } catch (e) {} render(); toast("Answers cleared"); }
+});
+document.getElementById("menuBtn").addEventListener("click", () => toggleMenu());
+function toggleMenu(force) { const s = document.getElementById("side"), open = force ?? !s.classList.contains("open"); s.classList.toggle("open", open); document.getElementById("menuBtn").setAttribute("aria-expanded", open); }
+
+async function copyText(txt, btn) {
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} ta.remove(); }
+  const old = btn.textContent; btn.textContent = "Copied ✓"; btn.classList.add("ok"); setTimeout(() => { btn.textContent = old; btn.classList.remove("ok"); }, 1600);
+}
+function buildPrompt() {
+  const g = k => (document.getElementById("race.b_" + k).value || "").trim();
+  const p = `Act as a ${g("role") || "[role]"}. My task is to ${g("task") || "[specific task]"}. Use the following context: ${g("context") || "[topic, question, files, or data]"}. Return the result as a ${g("format") || "[table, checklist, memo, outline, or step-by-step plan]"}. State assumptions, identify missing information, distinguish evidence from interpretation, and do not invent sources, quotations, data, or results.`;
+  state.answers["race.b_prompt"] = p; save(); showBuilt(p);
+}
+function showBuilt(p) { document.getElementById("builtWrap").hidden = false; document.getElementById("builtPrompt").textContent = p; }
+
+/* scrollspy */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) document.querySelectorAll("nav.side a").forEach(a => a.classList.toggle("active", a.dataset.nav === en.target.id)); });
+}, { rootMargin: "-40% 0px -55% 0px" });
+
+/* ------------------------------------------------------------------ */
+/* EXPORT AND SUBMIT                                                  */
+/* ------------------------------------------------------------------ */
+function slug() { return new Date().toISOString().slice(0, 10); }
+function payload() {
+  const answers = {};
+  Object.keys(LABELS).forEach(k => { const v = state.answers[k]; if (v !== undefined && v !== "" && v !== false) answers[k] = v; });
+  const d = SECTIONS.filter(s => state.done[s.id]).map(s => s.id);
+  return { exportedAt: new Date().toISOString(), sectionsCompleted: d.length + "/" + SECTIONS.length, completed: d, answers, labels: LABELS };
+}
+function toMarkdown() {
+  const A = state.answers, out = [`# Hands-on responses: AI Agents for Research and Academic Productivity`, ``,
+    `- Date: ${new Date().toLocaleString()}`,
+    `- Sections completed: ${SECTIONS.filter(s => state.done[s.id]).length} of ${SECTIONS.length}`, ``];
+  SECTIONS.forEach(sec => {
+    const lines = [];
+    sec.blocks.forEach(b => {
+      if (b.t === "resp" || b.t === "rating") { const v = A[`${sec.id}.${b.id}`]; if (v) lines.push(`**${b.label}**`, "", String(v), ""); }
+      if (b.t === "check") { const items = b.items.map((it, i) => `- [${A[`${sec.id}.${b.id}.${i}`] ? "x" : " "}] ${it}`); if (b.items.some((_, i) => A[`${sec.id}.${b.id}.${i}`])) lines.push(...items, ""); }
+      if (b.t === "form") { const rows = b.rows.map(([l], i) => [l, A[`${sec.id}.${b.id}.${i}`] || ""]); if (rows.some(r => r[1])) { lines.push("| Item | Response |", "|---|---|", ...rows.map(([l, v]) => `| ${l} | ${String(v).replace(/\n/g, " ").replace(/\|/g, "/")} |`), ""); } }
+      if (b.t === "builder" && A["race.b_prompt"]) lines.push("**My R-A-C-E prompt**", "", "```", A["race.b_prompt"], "```", "");
+    });
+    if (lines.length) out.push(`## ${sec.num}. ${sec.title}${state.done[sec.id] ? " ✓" : ""}`, "", ...lines);
+  });
+  return out.join("\n");
+}
+function download(name, text, type) {
+  const url = URL.createObjectURL(new Blob([text], { type: type + ";charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("Downloaded " + name);
+}
+function toast(t) { const el = document.getElementById("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200); }
+
+render();
+</script>
+</body>
+</html>
